@@ -173,10 +173,6 @@ struct ScannerView: View {
             haptic.prepare()
             cameraSession.autoScanPaused = false
             cameraSession.onTicketDetected = { [self] observations in
-                guard canScan else {
-                    showingPaywall = true
-                    return
-                }
                 handleDetectedTicket(observations: observations)
             }
             cameraSession.start()
@@ -204,8 +200,13 @@ struct ScannerView: View {
         .sheet(isPresented: $showMatch) {
             if let m = matchResult {
                 MatchCardView(scannedTicket: m) {
-                    store.addTicket(m.ticket)
-                    showMatch = false
+                    if canScan {
+                        store.addTicket(m.ticket)
+                        showMatch = false
+                    } else {
+                        showMatch = false
+                        showingPaywall = true
+                    }
                 }
             }
         }
