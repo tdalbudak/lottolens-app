@@ -10,14 +10,15 @@ struct PaywallView: View {
         let id: String
         let period: String
         let price: String
-        let perWeek: String?
+        let sub: String?
         let badge: String?
+        let hasTrial: Bool
     }
 
     private let plans: [Plan] = [
-        Plan(id: SubscriptionManager.weeklyID,   period: "Weekly",   price: "$4.99",  perWeek: "$4.99/wk",  badge: nil),
-        Plan(id: SubscriptionManager.yearlyID,   period: "Yearly",   price: "$29.99", perWeek: "$0.58/wk",  badge: "BEST VALUE"),
-        Plan(id: SubscriptionManager.lifetimeID, period: "Lifetime", price: "$49.99", perWeek: "One-time",  badge: nil),
+        Plan(id: SubscriptionManager.weeklyID,   period: "7 DAYS",    price: "$6.99",  sub: "$6.99/wk",  badge: nil,          hasTrial: false),
+        Plan(id: SubscriptionManager.yearlyID,   period: "12 MONTHS", price: "$29.99", sub: "$2.49/mo",  badge: "BEST VALUE", hasTrial: true),
+        Plan(id: SubscriptionManager.lifetimeID, period: "LIFETIME",  price: "$59.99", sub: "One-time",  badge: nil,          hasTrial: false),
     ]
 
     var body: some View {
@@ -44,10 +45,10 @@ struct PaywallView: View {
                             Image(systemName: "crown.fill")
                                 .font(.system(size: 48))
                                 .foregroundStyle(L.gold)
-                            Text("LottoLens Pro")
+                            Text("Lotto Scan Pro")
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundStyle(L.ink)
-                            Text("Unlimited scans, ticket tracking &\njackpot alerts")
+                            Text("Unlimited scans · Ticket tracking\n& jackpot alerts")
                                 .font(.system(size: 16))
                                 .foregroundStyle(L.inkSoft)
                                 .multilineTextAlignment(.center)
@@ -78,7 +79,9 @@ struct PaywallView: View {
                                 if subs.isLoading {
                                     ProgressView().tint(.black)
                                 } else {
-                                    Text("Subscribe Now")
+                                    Text(selected == SubscriptionManager.yearlyID
+                                         ? "Start 3-Day Free Trial"
+                                         : "Subscribe Now")
                                 }
                             }
                         }
@@ -92,8 +95,8 @@ struct PaywallView: View {
                         .foregroundStyle(L.inkSoft)
 
                         HStack(spacing: 16) {
-                            Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                            Link("Privacy", destination: URL(string: "https://www.apple.com/legal/privacy/")!)
+                            Link("Terms", destination: URL(string: "https://tdalbudak.github.io/lottolens-app/terms.html")!)
+                            Link("Privacy", destination: URL(string: "https://tdalbudak.github.io/lottolens-app/privacy.html")!)
                         }
                         .font(.system(size: 12))
                         .foregroundStyle(L.inkSoft)
@@ -107,7 +110,6 @@ struct PaywallView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .alert("", isPresented: Binding(get: { subs.message != nil }, set: { if !$0 { subs.message = nil }})) {
             Button("OK") { subs.message = nil }
         } message: {
@@ -130,15 +132,26 @@ struct PaywallView: View {
                     Color.clear.frame(height: 20)
                 }
                 Text(plan.period)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(L.inkSoft)
                 Text(plan.price)
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                     .foregroundStyle(L.ink)
-                if let pw = plan.perWeek {
-                    Text(pw)
+                if let s = plan.sub {
+                    Text(s)
                         .font(.system(size: 11))
                         .foregroundStyle(L.inkSoft)
+                }
+                if plan.hasTrial {
+                    Text("3-day free trial")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(L.gold)
+                } else if plan.id == SubscriptionManager.weeklyID {
+                    Text("No free trial")
+                        .font(.system(size: 9))
+                        .foregroundStyle(L.inkSoft.opacity(0.6))
+                } else {
+                    Color.clear.frame(height: 13)
                 }
             }
             .frame(maxWidth: .infinity)

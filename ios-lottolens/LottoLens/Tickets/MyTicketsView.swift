@@ -204,7 +204,7 @@ struct JackpotAlarmSheet: View {
                     .font(.system(size: 12))
                     .padding(.horizontal)
 
-                    Text("LottoLens doesn't have access to live jackpot data. This alert fires daily on draw days as a reminder — you'll need to verify the actual jackpot amount.")
+                    Text("Lotto Scan doesn't have access to live jackpot data. This alert fires daily on draw days as a reminder — you'll need to verify the actual jackpot amount.")
                         .font(.system(size: 12))
                         .foregroundStyle(L.inkSoft)
                         .multilineTextAlignment(.center)
@@ -230,7 +230,6 @@ struct JackpotAlarmSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .onAppear { threshold = Double(store.jackpotThreshold) }
     }
 }

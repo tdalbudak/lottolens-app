@@ -12,6 +12,8 @@ struct ScannerView: View {
     @State private var showingPaywall = false
     @State private var matchResult: ScannedTicket?
     @State private var showMatch = false
+    @State private var showOCRFailed = false
+    @State private var isOCRProcessing = false
     @State private var photoPicker: PhotosPickerItem?
     @State private var cameraSession = CameraSession()
 
@@ -28,7 +30,7 @@ struct ScannerView: View {
                     Image(systemName: "viewfinder")
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(L.green)
-                    Text("LottoLens")
+                    Text("Lotto Scan")
                         .font(.system(size: 20, weight: .bold, design: .rounded))
                         .foregroundStyle(L.ink)
                     Spacer()
@@ -91,12 +93,18 @@ struct ScannerView: View {
                                 }
                             } label: {
                                 ZStack {
-                                    Circle().fill(L.green).frame(width: 72, height: 72)
-                                    Image(systemName: "viewfinder")
-                                        .font(.system(size: 28, weight: .semibold))
-                                        .foregroundStyle(.black)
+                                    Circle().fill(isOCRProcessing ? L.green.opacity(0.5) : L.green)
+                                        .frame(width: 72, height: 72)
+                                    if isOCRProcessing {
+                                        ProgressView().tint(.black).scaleEffect(1.2)
+                                    } else {
+                                        Image(systemName: "viewfinder")
+                                            .font(.system(size: 28, weight: .semibold))
+                                            .foregroundStyle(.black)
+                                    }
                                 }
                             }
+                            .disabled(isOCRProcessing)
 
                             // Photo import
                             PhotosPicker(selection: $photoPicker, matching: .images) {
@@ -187,6 +195,12 @@ struct ScannerView: View {
         .fullScreenCover(isPresented: $showingPaywall) {
             PaywallView { showingPaywall = false }
         }
+        .alert("Ticket Not Recognized", isPresented: $showOCRFailed) {
+            Button("Try Again") {}
+            Button("Enter Manually") { showingManual = true }
+        } message: {
+            Text("Couldn't read the numbers from this ticket. Try better lighting or enter them manually.")
+        }
     }
 
     private var canScan: Bool { subs.isPro || store.freeScanLeft > 0 }
@@ -201,18 +215,26 @@ struct ScannerView: View {
 
     private func processImage(_ image: UIImage) {
         guard let cgImage = image.cgImage else { return }
-        let request = VNRecognizeTextRequest { req, _ in
-            let strings = (req.results as? [VNRecognizedTextObservation])?
-                .compactMap { $0.topCandidates(1).first?.string } ?? []
-            let (game, lines) = parseTicketText(strings)
-            let ticket = LotteryTicket(game: game, lines: lines, drawDate: nextDraw(for: game))
-            Task { @MainActor in
-                matchResult = ScannedTicket(ticket: ticket, result: nil)
-                showMatch = true
+        isOCRProcessing = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let request = VNRecognizeTextRequest { req, _ in
+                let strings = (req.results as? [VNRecognizedTextObservation])?
+                    .compactMap { $0.topCandidates(1).first?.string } ?? []
+                let (game, lines) = parseTicketText(strings)
+                Task { @MainActor in
+                    isOCRProcessing = false
+                    if lines.isEmpty {
+                        showOCRFailed = true
+                    } else {
+                        let ticket = LotteryTicket(game: game, lines: lines, drawDate: nextDraw(for: game))
+                        matchResult = ScannedTicket(ticket: ticket, result: nil)
+                        showMatch = true
+                    }
+                }
             }
+            request.recognitionLevel = .accurate
+            try? VNImageRequestHandler(cgImage: cgImage).perform([request])
         }
-        request.recognitionLevel = .accurate
-        try? VNImageRequestHandler(cgImage: cgImage).perform([request])
     }
 
     private func parseTicketText(_ lines: [String]) -> (LotteryGame, [[Int]]) {
@@ -234,7 +256,7 @@ struct ScannerView: View {
                 result.append(Array(nums.prefix(6)))
             }
         }
-        return (game, result.isEmpty ? [[1,2,3,4,5,6]] : result)
+        return (game, result)
     }
 
     private func nextDraw(for game: LotteryGame) -> Date {

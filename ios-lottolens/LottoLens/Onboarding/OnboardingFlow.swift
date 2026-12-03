@@ -70,7 +70,6 @@ struct OnboardingFlow: View {
                 .padding(.bottom, 40)
             }
         }
-        .preferredColorScheme(.dark)
         .fullScreenCover(isPresented: $showPaywall) {
             PaywallView {
                 onboarded = true

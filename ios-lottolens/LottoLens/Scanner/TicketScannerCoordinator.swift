@@ -18,7 +18,7 @@ class CameraSession: NSObject {
               session.canAddInput(input) else { return }
         session.addInput(input)
         if session.canAddOutput(photoOutput) { session.addOutput(photoOutput) }
-        DispatchQueue.global(qos: .background).async { self.session.startRunning() }
+        DispatchQueue.global(qos: .userInitiated).async { self.session.startRunning() }
     }
 
     func stop() { session.stopRunning() }
@@ -109,7 +109,6 @@ struct ManualEntryView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 
     private func lineRow(_ idx: Int) -> some View {
@@ -137,7 +136,7 @@ struct ManualEntryView: View {
         .foregroundStyle(isPower ? L.red : L.ink)
         .multilineTextAlignment(.center)
         .frame(height: 44)
-        .background(isPower ? L.red.opacity(0.15) : Color(white: 0.15), in: .circle)
+        .background(isPower ? L.red.opacity(0.15) : L.cardAlt, in: .circle)
         .overlay(Circle().strokeBorder(isPower ? L.red.opacity(0.5) : L.hairline))
         .frame(maxWidth: .infinity)
     }
@@ -241,6 +240,5 @@ struct MatchCardView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 }

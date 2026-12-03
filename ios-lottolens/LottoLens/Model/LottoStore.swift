@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UserNotifications
 
 @Observable
 class LottoStore {
@@ -32,6 +33,16 @@ class LottoStore {
 
     func deleteTicket(id: UUID) {
         tickets.removeAll { $0.id == id }
+    }
+
+    func deleteAllData() {
+        tickets = []
+        scanCount = 0
+        jackpotThreshold = 500
+        streak = 0
+        let keys = ["ll.tickets", "ll.scanCount", "ll.jackpotThreshold", "ll.streak"]
+        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     }
 
     private func save() {

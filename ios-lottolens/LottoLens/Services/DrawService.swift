@@ -15,7 +15,7 @@ actor DrawService {
         case .megaMillions:
             return URL(string: "https://data.ny.gov/resource/5xaw-6ayf.json?$order=draw_date+DESC&$limit=50")
         case .cash4Life:
-            return URL(string: "https://data.ny.gov/resource/kwbt-pjv4.json?$order=draw_date+DESC&$limit=50")
+            return URL(string: "https://data.ny.gov/resource/kwxv-fwze.json?$limit=100&$order=draw_date%20DESC")
         case .luckyForLife:
             return URL(string: "https://data.ny.gov/resource/8dp5-7iip.json?$order=draw_date+DESC&$limit=50")
         }
@@ -116,6 +116,8 @@ actor DrawService {
                 return parsePowerball(dict)
             case .megaMillions:
                 return parseMegaMillions(dict)
+            case .cash4Life:
+                return parseCash4Life(dict)
             default:
                 return parseGeneric(dict, game: game)
             }
@@ -140,6 +142,17 @@ actor DrawService {
         let main = nums.split(separator: " ").compactMap { Int($0) }
         guard main.count == 5 else { return nil }
         return DrawResult(game: .megaMillions, drawDate: date, numbers: main, powerNumber: megaBall)
+    }
+
+    private func parseCash4Life(_ d: [String: Any]) -> DrawResult? {
+        guard let dateStr = d["draw_date"] as? String,
+              let date = isoDate(dateStr),
+              let nums = d["winning_numbers"] as? String,
+              let cashBallStr = d["cash_ball"] as? String,
+              let cashBall = Int(cashBallStr) else { return nil }
+        let main = nums.split(separator: " ").compactMap { Int($0) }
+        guard main.count == 5 else { return nil }
+        return DrawResult(game: .cash4Life, drawDate: date, numbers: main, powerNumber: cashBall)
     }
 
     private func parseGeneric(_ d: [String: Any], game: LotteryGame) -> DrawResult? {

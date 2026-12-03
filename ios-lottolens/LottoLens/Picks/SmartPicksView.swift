@@ -17,7 +17,7 @@ struct SmartPicksView: View {
                 VStack(spacing: 20) {
                     // Game selector
                     HStack(spacing: 0) {
-                        ForEach([LotteryGame.powerball, .megaMillions], id: \.self) { g in
+                        ForEach([LotteryGame.powerball, .megaMillions, .cash4Life], id: \.self) { g in
                             Button {
                                 withAnimation(.snappy) { game = g; combos = [] }
                             } label: {
