@@ -56,6 +56,9 @@ struct MyTicketsView: View {
         .sheet(isPresented: $showJackpotSetup) {
             JackpotAlarmSheet()
         }
+        .onAppear {
+            Task { await store.checkPendingTickets() }
+        }
     }
 
     private var jackpotAlarmCard: some View {
