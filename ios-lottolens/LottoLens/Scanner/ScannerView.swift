@@ -200,13 +200,8 @@ struct ScannerView: View {
         .sheet(isPresented: $showMatch) {
             if let m = matchResult {
                 MatchCardView(scannedTicket: m) {
-                    if canScan {
-                        store.addTicket(m.ticket)
-                        showMatch = false
-                    } else {
-                        showMatch = false
-                        showingPaywall = true
-                    }
+                    store.addTicket(m.ticket)
+                    showMatch = false
                 }
             }
         }
@@ -227,7 +222,11 @@ struct ScannerView: View {
     // Called by auto-scan on main thread
     private func handleDetectedTicket(observations: [VNRecognizedTextObservation]) {
         guard !showMatch else { return }   // already showing result
+        guard canScan else { showingPaywall = true; return }
         guard let parsed = TicketParser.parse(observations: observations) else { return }
+
+        // Deduct credit — numbers are about to appear on screen
+        store.useScanCredit()
 
         // Pause auto-scan immediately
         cameraSession.autoScanPaused = true
@@ -266,6 +265,7 @@ struct ScannerView: View {
     }
 
     private func processImageManually(_ image: UIImage) {
+        guard canScan else { showingPaywall = true; return }
         guard let cgImage = image.cgImage else {
             isManualScanning = false
             return
@@ -279,8 +279,10 @@ struct ScannerView: View {
                     isManualScanning = false
                     guard let parsed, !parsed.lines.isEmpty else {
                         showOCRFailed = true
-                        return
+                        return  // OCR failed — no credit deducted
                     }
+                    // Deduct credit only here, when numbers successfully appear
+                    store.useScanCredit()
                     let ticket = LotteryTicket(
                         game: parsed.game,
                         lines: parsed.lines,

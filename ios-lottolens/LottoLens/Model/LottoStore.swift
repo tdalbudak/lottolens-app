@@ -25,9 +25,12 @@ class LottoStore {
 
     init() { load() }
 
+    func useScanCredit() {
+        scanCount += 1
+    }
+
     func addTicket(_ ticket: LotteryTicket) {
         tickets.insert(ticket, at: 0)
-        scanCount += 1
         NotificationManager.shared.scheduleDrawCheck(for: ticket)
     }
 
