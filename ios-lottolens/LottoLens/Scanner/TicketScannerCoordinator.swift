@@ -36,7 +36,6 @@ struct TicketParser {
         let combined = strings.joined(separator: " ").uppercased()
         if combined.contains("MEGA")       { return .megaMillions }
         if combined.contains("CASH4LIFE") || combined.contains("CASH 4") { return .cash4Life }
-        if combined.contains("LUCKY")      { return .luckyForLife }
         return .powerball
     }
 

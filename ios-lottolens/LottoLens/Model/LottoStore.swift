@@ -34,14 +34,15 @@ class LottoStore {
         NotificationManager.shared.scheduleDrawCheck(for: ticket)
     }
 
-    /// Check all pending tickets whose draw date has passed and update results.
+    /// Check all pending tickets whose draw date has passed (or has no date) and update results.
     func checkPendingTickets() async {
         let now = Date()
         for i in tickets.indices {
             let t = tickets[i]
-            guard t.status == .pendingDraw,
-                  let drawDate = t.drawDate,
-                  drawDate < now else { continue }
+            guard t.status == .pendingDraw else { continue }
+            // Check if draw date has passed, or no date set (manual entry) → check against latest
+            let shouldCheck = t.drawDate.map { $0 < now } ?? true
+            guard shouldCheck else { continue }
             let updated = await DrawService.shared.checkTicket(t)
             await MainActor.run { tickets[i] = updated }
         }

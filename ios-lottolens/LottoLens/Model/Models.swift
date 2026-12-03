@@ -1,51 +1,40 @@
 import Foundation
 
 enum LotteryGame: String, Codable, CaseIterable, Identifiable {
-    case powerball = "Powerball"
+    case powerball    = "Powerball"
     case megaMillions = "Mega Millions"
-    case cash4Life = "Cash4Life"
-    case luckyForLife = "Lucky for Life"
+    case cash4Life    = "Cash4Life"
 
     var id: String { rawValue }
 
-    var mainCount: Int {
-        switch self {
-        case .powerball: return 5
-        case .megaMillions: return 5
-        case .cash4Life: return 5
-        case .luckyForLife: return 5
-        }
-    }
+    var mainCount: Int { 5 }
+
     var mainRange: ClosedRange<Int> {
         switch self {
-        case .powerball: return 1...69
+        case .powerball:    return 1...69
         case .megaMillions: return 1...70
-        case .cash4Life: return 1...60
-        case .luckyForLife: return 1...48
+        case .cash4Life:    return 1...60
         }
     }
     var powerRange: ClosedRange<Int> {
         switch self {
-        case .powerball: return 1...26
+        case .powerball:    return 1...26
         case .megaMillions: return 1...25
-        case .cash4Life: return 1...4
-        case .luckyForLife: return 1...18
+        case .cash4Life:    return 1...4
         }
     }
     var powerLabel: String {
         switch self {
-        case .powerball: return "Powerball"
+        case .powerball:    return "Powerball"
         case .megaMillions: return "Mega Ball"
-        case .cash4Life: return "Cash Ball"
-        case .luckyForLife: return "Lucky Ball"
+        case .cash4Life:    return "Cash Ball"
         }
     }
     var color: String {
         switch self {
-        case .powerball: return "red"
+        case .powerball:    return "red"
         case .megaMillions: return "gold"
-        case .cash4Life: return "blue"
-        case .luckyForLife: return "purple"
+        case .cash4Life:    return "blue"
         }
     }
 }

@@ -16,8 +16,8 @@ actor DrawService {
             return URL(string: "https://data.ny.gov/resource/5xaw-6ayf.json?$order=draw_date+DESC&$limit=50")
         case .cash4Life:
             return URL(string: "https://data.ny.gov/resource/kwxv-fwze.json?$limit=100&$order=draw_date%20DESC")
-        case .luckyForLife:
-            return URL(string: "https://data.ny.gov/resource/8dp5-7iip.json?$order=draw_date+DESC&$limit=50")
+        default:
+            return nil
         }
     }
 
@@ -44,7 +44,16 @@ actor DrawService {
 
     // MARK: Match ticket against results
     func checkTicket(_ ticket: LotteryTicket) async -> LotteryTicket {
-        guard let result = await latestResult(for: ticket.game) else { return ticket }
+        guard let results = try? await fetchResults(for: ticket.game), !results.isEmpty else { return ticket }
+        // Find the draw result closest to the ticket's draw date (not always the latest)
+        let result: DrawResult
+        if let drawDate = ticket.drawDate {
+            result = results.min(by: {
+                abs($0.drawDate.timeIntervalSince(drawDate)) < abs($1.drawDate.timeIntervalSince(drawDate))
+            }) ?? results[0]
+        } else {
+            result = results[0]
+        }
         var updated = ticket
         updated.matchResult = bestMatch(lines: ticket.lines, against: result, game: ticket.game)
         updated.status = (updated.matchResult?.prizeAmount ?? 0) > 0 ? .won : .noWin
@@ -96,7 +105,7 @@ actor DrawService {
             case (0, true):  return (2, "$2")
             default:         return (0, "No Win")
             }
-        default:
+        case .cash4Life:
             switch matchMain {
             case 5: return (0, "Jackpot!")
             case 4: return (500, "$500")
@@ -118,8 +127,6 @@ actor DrawService {
                 return parseMegaMillions(dict)
             case .cash4Life:
                 return parseCash4Life(dict)
-            default:
-                return parseGeneric(dict, game: game)
             }
         }
     }
@@ -153,15 +160,6 @@ actor DrawService {
         let main = nums.split(separator: " ").compactMap { Int($0) }
         guard main.count == 5 else { return nil }
         return DrawResult(game: .cash4Life, drawDate: date, numbers: main, powerNumber: cashBall)
-    }
-
-    private func parseGeneric(_ d: [String: Any], game: LotteryGame) -> DrawResult? {
-        guard let dateStr = d["draw_date"] as? String,
-              let date = isoDate(dateStr),
-              let nums = d["winning_numbers"] as? String else { return nil }
-        let parts = nums.split(separator: " ").compactMap { Int($0) }
-        guard parts.count >= 6 else { return nil }
-        return DrawResult(game: game, drawDate: date, numbers: Array(parts.prefix(5)), powerNumber: parts[5])
     }
 
     private func isoDate(_ s: String) -> Date? {

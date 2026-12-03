@@ -193,7 +193,9 @@ struct ScannerView: View {
         }
         .sheet(isPresented: $showingManual) {
             ManualEntryView(game: .powerball) { ticket in
-                matchResult = ScannedTicket(ticket: ticket, result: nil)
+                var t = ticket
+                if t.drawDate == nil { t.drawDate = nextDraw(for: ticket.game) }
+                matchResult = ScannedTicket(ticket: t, result: nil)
                 showMatch   = true
             }
         }
@@ -315,7 +317,7 @@ struct ScannerView: View {
         switch game {
         case .powerball:    drawDays = [2, 4, 7]
         case .megaMillions: drawDays = [3, 6]
-        default:            drawDays = [1, 2, 3, 4, 5, 6, 7]
+        case .cash4Life:    drawDays = [1, 2, 3, 4, 5, 6, 7]
         }
         for offset in 1...7 {
             let candidate = cal.date(byAdding: .day, value: offset, to: now)!

@@ -9,7 +9,7 @@ struct OnboardingFlow: View {
     private let pages: [(icon: String, title: String, body: String)] = [
         ("viewfinder.circle.fill",
          "Scan Any Lottery Ticket",
-         "Point your camera at a Powerball, Mega Millions, Cash4Life or Lucky for Life ticket. We check the results instantly."),
+         "Point your camera at a Powerball, Mega Millions or Cash4Life ticket. We check the results instantly."),
         ("trophy.fill",
          "Never Miss a Win",
          "Save your tickets before the draw. We notify you the moment results are in — no more forgotten winners."),
